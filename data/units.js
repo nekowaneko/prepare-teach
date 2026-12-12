@@ -51,6 +51,16 @@ window.UNITS = [
     href: 'units/convection.html'
   },
   {
+    id: 'basestation',
+    group: '國中理化',
+    title: 'Should base stations be built in residential areas?（Argue genre 英語演示）',
+    meta: '電磁波．Discussion text type',
+    badge: '五頁簡報',
+    codes: [],
+    status: 'ready',
+    href: 'units/basestation.html'
+  },
+  {
     id: 'es-index',
     group: '國中地科',
     title: '國中地科教學模擬索引',
