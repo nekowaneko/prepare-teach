@@ -28,8 +28,7 @@
   .panel .sl-card { display: grid; gap: var(--space-3); padding: var(--space-4); }
   .panel h2 { margin: 0; }
   .seg { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-  .seg .sl-btn[aria-pressed="true"] { background: var(--amber-soft); border-color: var(--amber); color: var(--amber-text); }
-  .check { display: flex; gap: var(--space-2); align-items: center; }
+  .check { min-height: var(--target); display: flex; gap: var(--space-2); align-items: center; }
   .check input { width: 18px; height: 18px; accent-color: var(--amber); margin: 0; }
   .note { margin: 0; color: var(--ink-muted); }
   .tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
@@ -39,12 +38,11 @@
   #cActs [data-act].used { opacity: .45; text-decoration: line-through; }
   .log { margin: 0; padding-left: 1.4em; display: grid; gap: var(--space-1); }
   .log:empty { display: none; }
-  .seg .sl-btn:disabled { opacity: .4; }
 
   /* 側欄共用 */
   .side h2, .side h3, .side p { margin: 0; }
   .side input[type="text"], .side select, .side textarea {
-    font: inherit; color: var(--ink); background: var(--surface-card); border: 1px solid var(--line);
+    font: inherit; color: var(--ink); background: var(--surface-card); border: 1px solid var(--line-strong);
     border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); width: 100%; min-width: 0; }
   .side textarea { min-height: 72px; resize: vertical; }
   .side :focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
@@ -99,13 +97,49 @@
   }
   @media (max-width: 560px) {
     #cv { height: 460px; }
+    .readouts .sl-card-slate .sl-card-value { color: var(--on-slate); } /* 字變小時琥珀色對比不夠 */
     .board-text { font-size: 22px; }
   }
 </style>
 </head>
 <body>
+<!-- 圖示集：design/icons.svg 的內容，請勿手動修改 -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <!-- Tabler Icons 3.64.0，MIT License，Copyright (c) 2020-2026 Paweł Kuna，https://github.com/tabler/tabler-icons -->
+  <!-- data-action：允許的動作名稱；data-mode：icon 可只用圖示、text 一定附文字、mark 狀態或說明用，不當按鈕 -->
+  <symbol id="sl-i-pencil" viewBox="0 0 24 24" data-action="編輯" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M13.5 6.5l4 4" /></symbol>
+  <symbol id="sl-i-copy" viewBox="0 0 24 24" data-action="複製" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666" /><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></symbol>
+  <symbol id="sl-i-trash" viewBox="0 0 24 24" data-action="刪除" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></symbol>
+  <symbol id="sl-i-x" viewBox="0 0 24 24" data-action="關閉" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></symbol>
+  <symbol id="sl-i-search" viewBox="0 0 24 24" data-action="搜尋" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></symbol>
+  <symbol id="sl-i-dots" viewBox="0 0 24 24" data-action="更多動作" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+  <symbol id="sl-i-refresh" viewBox="0 0 24 24" data-action="重新整理" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></symbol>
+  <symbol id="sl-i-arrow-back-up" viewBox="0 0 24 24" data-action="復原" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4 -4l4 -4" /><path d="M5 10h11a4 4 0 1 1 0 8h-1" /></symbol>
+  <symbol id="sl-i-chevron-left" viewBox="0 0 24 24" data-action="上一頁、上一筆、上一週、上個月" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6l6 6" /></symbol>
+  <symbol id="sl-i-chevron-right" viewBox="0 0 24 24" data-action="下一頁、下一筆、下一週、下個月" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6l-6 6" /></symbol>
+  <symbol id="sl-i-chevron-down" viewBox="0 0 24 24" data-action="展開" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6l6 -6" /></symbol>
+  <symbol id="sl-i-bookmark" viewBox="0 0 24 24" data-action="收藏" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4" /></symbol>
+  <symbol id="sl-i-bookmark-filled" viewBox="0 0 24 24" data-action="收藏" data-mode="icon" fill="currentColor"><path d="M14 2a5 5 0 0 1 5 5v14a1 1 0 0 1 -1.555 .832l-5.445 -3.63l-5.444 3.63a1 1 0 0 1 -1.55 -.72l-.006 -.112v-14a5 5 0 0 1 5 -5h4z" /></symbol>
+  <symbol id="sl-i-menu-2" viewBox="0 0 24 24" data-action="主選單" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l16 0" /><path d="M4 12l16 0" /><path d="M4 18l16 0" /></symbol>
+  <symbol id="sl-i-plus" viewBox="0 0 24 24" data-action="新增" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></symbol>
+  <symbol id="sl-i-download" viewBox="0 0 24 24" data-action="下載" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /><path d="M7 11l5 5l5 -5" /><path d="M12 4l0 12" /></symbol>
+  <symbol id="sl-i-upload" viewBox="0 0 24 24" data-action="上傳" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /><path d="M7 9l5 -5l5 5" /><path d="M12 4l0 12" /></symbol>
+  <symbol id="sl-i-filter" viewBox="0 0 24 24" data-action="篩選" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227" /></symbol>
+  <symbol id="sl-i-settings" viewBox="0 0 24 24" data-action="設定" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></symbol>
+  <symbol id="sl-i-printer" viewBox="0 0 24 24" data-action="列印" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2" /><path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4" /><path d="M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2l0 -4" /></symbol>
+  <symbol id="sl-i-eye" viewBox="0 0 24 24" data-action="預覽" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></symbol>
+  <symbol id="sl-i-external-link" viewBox="0 0 24 24" data-action="另開視窗" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" /></symbol>
+  <symbol id="sl-i-arrow-up" viewBox="0 0 24 24" data-action="遞增" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14" /><path d="M18 11l-6 -6" /><path d="M6 11l6 -6" /></symbol>
+  <symbol id="sl-i-arrow-down" viewBox="0 0 24 24" data-action="遞減" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14" /><path d="M18 13l-6 6" /><path d="M6 13l6 6" /></symbol>
+  <symbol id="sl-i-arrows-sort" viewBox="0 0 24 24" data-action="可排序" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l4 -4l4 4m-4 -4v14" /><path d="M21 15l-4 4l-4 -4m4 4v-14" /></symbol>
+  <symbol id="sl-i-check" viewBox="0 0 24 24" data-action="完成" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></symbol>
+  <symbol id="sl-i-alert-triangle" viewBox="0 0 24 24" data-action="警告" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></symbol>
+  <symbol id="sl-i-info-circle" viewBox="0 0 24 24" data-action="說明" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></symbol>
+  <symbol id="sl-i-loader-2" viewBox="0 0 24 24" data-action="處理中" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9" /></symbol>
+  <symbol id="sl-i-calendar" viewBox="0 0 24 24" data-action="日期" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></symbol>
+</svg>
 <header class="top">
-  <a class="sl-btn" id="backNav" href="../index.html">回導覽</a>
+  <a class="sl-btn" id="backNav" href="../index.html" style="text-decoration: none;">回導覽</a>
   <h1 class="sl-text-title">認識物質</h1>
   <div class="seg views" role="group" aria-label="使用模式">
     <button class="sl-btn" type="button" data-view="prep" aria-pressed="true">備課</button>
@@ -161,7 +195,7 @@
         <button class="sl-btn" data-sub="h2o2" aria-pressed="false">氫氣和氧氣</button>
       </div>
       <div class="actions">
-        <button class="sl-btn sl-btn-primary" id="btnTorch">點燃火把</button>
+        <button class="sl-btn" id="btnTorch">點燃火把</button>
         <button class="sl-btn" id="btnResetB">重新開始</button>
       </div>
       <p class="note sl-text-caption" id="subNote"></p>
@@ -997,6 +1031,8 @@
   const sim = window.matterSim
   const $ = (id) => document.getElementById(id)
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+  // 圖示：名稱要在頁首的圖示集裡
+  const ico = (name) => `<svg class="sl-icon" aria-hidden="true"><use href="#sl-i-${name}"/></svg>`
   const clone = (x) => JSON.parse(JSON.stringify(x))
   const UNIT = 'matter'
 
@@ -1236,7 +1272,7 @@
       <div class="table-wrap plan-wrap">${planTableHtml(true)}</div>
       <div id="planWarn">${planWarnHtml()}</div>
       <div class="row">
-        <button class="sl-btn sl-btn-primary" type="button" data-act="copy-lesson">複製教案</button>
+        <button class="sl-btn sl-btn-primary" type="button" data-act="copy-lesson">${ico('copy')}複製教案</button>
         <button class="sl-btn" type="button" data-act="reset-plan">還原預設教案</button>
         <span class="note" id="copyMsg"></span>
       </div>
@@ -1279,9 +1315,9 @@
       <div class="board-nav">
         <span class="sl-badge sl-badge-amber">${esc(s.title)}　${ui.qIndex + 1} / ${ui.steps.length}</span>
         <div class="row">
-          <button class="sl-btn" type="button" data-act="q-prev" ${ui.qIndex === 0 ? 'disabled' : ''}>上一題</button>
+          <button class="sl-btn" type="button" data-act="q-prev" ${ui.qIndex === 0 ? 'disabled' : ''}>${ico('chevron-left')}上一題</button>
           ${hasAnswer ? `<button class="sl-btn" type="button" data-act="q-answer">${ui.showAnswer ? '隱藏答案' : '顯示答案'}</button>` : ''}
-          <button class="sl-btn sl-btn-primary" type="button" data-act="q-next" ${ui.qIndex === ui.steps.length - 1 ? 'disabled' : ''}>下一題</button>
+          <button class="sl-btn sl-btn-primary" type="button" data-act="q-next" ${ui.qIndex === ui.steps.length - 1 ? 'disabled' : ''}>下一題${ico('chevron-right')}</button>
         </div>
       </div>
       <div class="board-text">${boardHtml(s.board || s.title, ui.showAnswer)}</div>
@@ -1321,8 +1357,8 @@
       <p class="share-url" id="shareUrl">${esc(link)}</p>
       <p class="note">${note}${link.length > 2000 ? '網址很長，QR code 可能不好掃，建議少改幾題。' : ''}</p>
       <div class="row">
-        <button class="sl-btn" type="button" data-act="share-copy">複製網址</button>
-        <button class="sl-btn" type="button" data-act="share-close">收起</button>
+        <button class="sl-btn" type="button" data-act="share-copy">${ico('copy')}複製網址</button>
+        <button class="sl-btn" type="button" data-act="share-close">${ico('x')}關閉</button>
         <span class="note" id="shareMsg"></span>
       </div>
     </div>`
@@ -1393,8 +1429,8 @@
       <div class="board-nav">
         <span class="sl-badge">${ui.sIndex + 1} / ${ui.steps.length}${isAnswered(ui.steps[ui.sIndex]) ? '　已完成' : ''}</span>
         <div class="row">
-          <button class="sl-btn" type="button" data-act="s-prev" ${ui.sIndex === 0 ? 'disabled' : ''}>上一步</button>
-          <button class="sl-btn" type="button" data-act="s-next" ${ui.sIndex === ui.steps.length - 1 ? 'disabled' : ''}>下一步</button>
+          <button class="sl-btn" type="button" data-act="s-prev" ${ui.sIndex === 0 ? 'disabled' : ''}>${ico('chevron-left')}上一步</button>
+          <button class="sl-btn" type="button" data-act="s-next" ${ui.sIndex === ui.steps.length - 1 ? 'disabled' : ''}>下一步${ico('chevron-right')}</button>
         </div>
       </div>
       ${steps}
@@ -1428,7 +1464,7 @@
       <label class="note" for="summaryBox">複製下面文字，貼到 Classroom 或傳給老師</label>
       <textarea id="summaryBox" readonly style="min-height: 160px;">${esc(summaryText())}</textarea>
       <div class="row">
-        <button class="sl-btn sl-btn-primary" type="button" data-act="copy-summary">複製摘要</button>
+        <button class="sl-btn sl-btn-primary" type="button" data-act="copy-summary">${ico('copy')}複製摘要</button>
         <button class="sl-btn" type="button" data-act="back-edit">回到作答</button>
         <span class="note" id="copyMsg"></span>
       </div>`

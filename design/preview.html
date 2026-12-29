@@ -10,9 +10,46 @@
   .page { max-width: 720px; margin: 0 auto; padding: var(--space-6) var(--space-4); display: grid; gap: var(--space-6); }
   .section-title { margin: 0 0 var(--space-2); color: var(--ink-muted); }
   .sl-row { padding: 0; }
+  .sl-list-row[hidden] { display: none; }
 </style>
 </head>
 <body>
+<!-- icons:start -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <!-- Tabler Icons 3.64.0，MIT License，Copyright (c) 2020-2026 Paweł Kuna，https://github.com/tabler/tabler-icons -->
+  <!-- data-action：允許的動作名稱；data-mode：icon 可只用圖示、text 一定附文字、mark 狀態或說明用，不當按鈕 -->
+  <symbol id="sl-i-pencil" viewBox="0 0 24 24" data-action="編輯" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M13.5 6.5l4 4" /></symbol>
+  <symbol id="sl-i-copy" viewBox="0 0 24 24" data-action="複製" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666" /><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></symbol>
+  <symbol id="sl-i-trash" viewBox="0 0 24 24" data-action="刪除" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></symbol>
+  <symbol id="sl-i-x" viewBox="0 0 24 24" data-action="關閉" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></symbol>
+  <symbol id="sl-i-search" viewBox="0 0 24 24" data-action="搜尋" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></symbol>
+  <symbol id="sl-i-dots" viewBox="0 0 24 24" data-action="更多動作" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+  <symbol id="sl-i-refresh" viewBox="0 0 24 24" data-action="重新整理" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></symbol>
+  <symbol id="sl-i-arrow-back-up" viewBox="0 0 24 24" data-action="復原" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4 -4l4 -4" /><path d="M5 10h11a4 4 0 1 1 0 8h-1" /></symbol>
+  <symbol id="sl-i-chevron-left" viewBox="0 0 24 24" data-action="上一頁、上一筆、上一週、上個月" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6l6 6" /></symbol>
+  <symbol id="sl-i-chevron-right" viewBox="0 0 24 24" data-action="下一頁、下一筆、下一週、下個月" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6l-6 6" /></symbol>
+  <symbol id="sl-i-chevron-down" viewBox="0 0 24 24" data-action="展開" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6l6 -6" /></symbol>
+  <symbol id="sl-i-bookmark" viewBox="0 0 24 24" data-action="收藏" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4" /></symbol>
+  <symbol id="sl-i-bookmark-filled" viewBox="0 0 24 24" data-action="收藏" data-mode="icon" fill="currentColor"><path d="M14 2a5 5 0 0 1 5 5v14a1 1 0 0 1 -1.555 .832l-5.445 -3.63l-5.444 3.63a1 1 0 0 1 -1.55 -.72l-.006 -.112v-14a5 5 0 0 1 5 -5h4z" /></symbol>
+  <symbol id="sl-i-menu-2" viewBox="0 0 24 24" data-action="主選單" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l16 0" /><path d="M4 12l16 0" /><path d="M4 18l16 0" /></symbol>
+  <symbol id="sl-i-plus" viewBox="0 0 24 24" data-action="新增" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></symbol>
+  <symbol id="sl-i-download" viewBox="0 0 24 24" data-action="下載" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /><path d="M7 11l5 5l5 -5" /><path d="M12 4l0 12" /></symbol>
+  <symbol id="sl-i-upload" viewBox="0 0 24 24" data-action="上傳" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /><path d="M7 9l5 -5l5 5" /><path d="M12 4l0 12" /></symbol>
+  <symbol id="sl-i-filter" viewBox="0 0 24 24" data-action="篩選" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227" /></symbol>
+  <symbol id="sl-i-settings" viewBox="0 0 24 24" data-action="設定" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></symbol>
+  <symbol id="sl-i-printer" viewBox="0 0 24 24" data-action="列印" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2" /><path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4" /><path d="M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2l0 -4" /></symbol>
+  <symbol id="sl-i-eye" viewBox="0 0 24 24" data-action="預覽" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></symbol>
+  <symbol id="sl-i-external-link" viewBox="0 0 24 24" data-action="另開視窗" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" /></symbol>
+  <symbol id="sl-i-arrow-up" viewBox="0 0 24 24" data-action="遞增" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14" /><path d="M18 11l-6 -6" /><path d="M6 11l6 -6" /></symbol>
+  <symbol id="sl-i-arrow-down" viewBox="0 0 24 24" data-action="遞減" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14" /><path d="M18 13l-6 6" /><path d="M6 13l6 6" /></symbol>
+  <symbol id="sl-i-arrows-sort" viewBox="0 0 24 24" data-action="可排序" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l4 -4l4 4m-4 -4v14" /><path d="M21 15l-4 4l-4 -4m4 4v-14" /></symbol>
+  <symbol id="sl-i-check" viewBox="0 0 24 24" data-action="完成" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></symbol>
+  <symbol id="sl-i-alert-triangle" viewBox="0 0 24 24" data-action="警告" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></symbol>
+  <symbol id="sl-i-info-circle" viewBox="0 0 24 24" data-action="說明" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></symbol>
+  <symbol id="sl-i-loader-2" viewBox="0 0 24 24" data-action="處理中" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9" /></symbol>
+  <symbol id="sl-i-calendar" viewBox="0 0 24 24" data-action="日期" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></symbol>
+</svg>
+<!-- icons:end -->
 <main class="page">
 
   <!-- 主題切換：只是預覽用，正式專案可省略 -->
@@ -29,6 +66,82 @@
       <button class="sl-btn sl-btn-slate">查看紀錄</button>
     </div>
   </section>
+
+  <!-- 圖示加文字：重要、或圖形可能有別的意思的動作 -->
+  <section>
+    <h2 class="sl-text-label section-title">Button（圖示加文字）</h2>
+    <div class="sl-row">
+      <button type="button" class="sl-btn"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-plus"/></svg>新增學習單</button>
+      <button type="button" class="sl-btn"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-download"/></svg>下載</button>
+      <button type="button" class="sl-btn" disabled><svg class="sl-icon sl-icon-spin" aria-hidden="true"><use href="#sl-i-loader-2"/></svg>處理中</button>
+    </div>
+  </section>
+
+  <!-- 圖示按鈕：label 寫動作，裡面的 span 寫對象；提示由 components.js 產生 -->
+  <section>
+    <h2 class="sl-text-label section-title">IconButton（清單列，刪除放最後）</h2>
+    <div class="sl-panel">
+      <ul class="sl-list" id="demoList">
+        <li class="sl-list-row"><span class="sl-list-main">光合作用學習單<span class="sl-list-meta">3 天前</span></span>
+          <span class="sl-row-actions">
+            <button type="button" class="sl-icon-btn"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-pencil"/></svg><span class="sl-icon-btn-label">編輯<span>光合作用學習單</span></span></button>
+            <button type="button" class="sl-icon-btn"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-copy"/></svg><span class="sl-icon-btn-label">複製<span>光合作用學習單</span></span></button>
+            <button type="button" class="sl-icon-btn sl-icon-btn-danger" data-demo-delete="光合作用學習單"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-trash"/></svg><span class="sl-icon-btn-label">刪除<span>光合作用學習單</span></span></button>
+          </span></li>
+        <li class="sl-list-row"><span class="sl-list-main">熱對流學習單<span class="sl-list-meta">上週</span></span>
+          <span class="sl-row-actions">
+            <button type="button" class="sl-icon-btn"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-pencil"/></svg><span class="sl-icon-btn-label">編輯<span>熱對流學習單</span></span></button>
+            <button type="button" class="sl-icon-btn"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-copy"/></svg><span class="sl-icon-btn-label">複製<span>熱對流學習單</span></span></button>
+            <button type="button" class="sl-icon-btn sl-icon-btn-danger" data-demo-delete="熱對流學習單"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-trash"/></svg><span class="sl-icon-btn-label">刪除<span>熱對流學習單</span></span></button>
+          </span></li>
+        <li class="sl-list-row"><span class="sl-list-main">板塊運動學習單<span class="sl-list-meta">12/01</span></span>
+          <span class="sl-row-actions">
+            <button type="button" class="sl-icon-btn"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-pencil"/></svg><span class="sl-icon-btn-label">編輯<span>板塊運動學習單</span></span></button>
+            <button type="button" class="sl-icon-btn"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-copy"/></svg><span class="sl-icon-btn-label">複製<span>板塊運動學習單</span></span></button>
+            <button type="button" class="sl-icon-btn sl-icon-btn-danger" data-demo-delete="板塊運動學習單"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-trash"/></svg><span class="sl-icon-btn-label">刪除<span>板塊運動學習單</span></span></button>
+          </span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 工具列：收藏是切換型，名稱不變、圖形換實心；其餘動作收進更多選單 -->
+  <section>
+    <h2 class="sl-text-label section-title">工具列與 Menu</h2>
+    <div class="sl-row">
+      <button type="button" class="sl-icon-btn"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-chevron-left"/></svg><span class="sl-icon-btn-label">上一週<span></span></span></button>
+      <button type="button" class="sl-icon-btn"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-chevron-right"/></svg><span class="sl-icon-btn-label">下一週<span></span></span></button>
+      <button type="button" class="sl-icon-btn" aria-pressed="true" id="demoBookmark"><svg class="sl-icon sl-icon-off" aria-hidden="true"><use href="#sl-i-bookmark"/></svg><svg class="sl-icon sl-icon-on" aria-hidden="true"><use href="#sl-i-bookmark-filled"/></svg><span class="sl-icon-btn-label">收藏</span></button>
+      <button type="button" class="sl-icon-btn" popovertarget="demoMenu"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-dots"/></svg><span class="sl-icon-btn-label">更多動作<span></span></span></button>
+      <div class="sl-menu" id="demoMenu" popover>
+        <button type="button" class="sl-menu-item"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-printer"/></svg>列印</button>
+        <button type="button" class="sl-menu-item"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-download"/></svg>下載</button>
+        <button type="button" class="sl-menu-item sl-menu-item-danger" id="demoOpenDialog"><svg class="sl-icon" aria-hidden="true"><use href="#sl-i-trash"/></svg>刪除</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 狀態與說明：短詞一定留著 -->
+  <section>
+    <h2 class="sl-text-label section-title">狀態與說明</h2>
+    <div class="sl-row">
+      <span class="sl-badge sl-badge-success"><svg class="sl-icon sl-icon-sm" aria-hidden="true"><use href="#sl-i-check"/></svg>已完成</span>
+      <span class="sl-badge sl-badge-danger"><svg class="sl-icon sl-icon-sm" aria-hidden="true"><use href="#sl-i-alert-triangle"/></svg>逾期</span>
+      <span class="sl-meta sl-text-caption"><svg class="sl-icon sl-icon-sm" aria-hidden="true"><use href="#sl-i-calendar"/></svg><span class="sl-sr-only">日期：</span>12/29</span>
+    </div>
+  </section>
+
+  <!-- 無法復原的動作：確認視窗，按鈕只用文字並寫出對象 -->
+  <dialog class="sl-dialog" id="demoDialog" aria-labelledby="demoDialogTitle">
+    <h2 class="sl-text-title sl-dialog-title" id="demoDialogTitle">刪除整個班級？</h2>
+    <div class="sl-text-body">三年二班的學習單與成績會一起刪除，無法復原。</div>
+    <form method="dialog" class="sl-dialog-actions">
+      <button class="sl-btn">取消</button>
+      <button class="sl-btn sl-btn-danger">刪除三年二班</button>
+    </form>
+  </dialog>
+
+  <!-- 可以復原的動作：先做，再給復原。容器一開始就要在頁面上 -->
+  <div class="sl-toast" id="demoToast" role="status"></div>
 
   <!-- 標籤：一定附文字 -->
   <section>
@@ -82,6 +195,59 @@
     </div>
   </section>
 
+  <!-- Grid：外層負責捲動，表頭與首欄凍結 -->
+  <section>
+    <h2 class="sl-text-label section-title">Grid</h2>
+    <div class="sl-grid-wrap" style="max-height: 200px;" tabindex="0">
+      <table class="sl-grid">
+        <thead><tr><th class="sl-grid-rowhead">員工</th><th>1<br>二</th><th class="is-accent">2<br>三</th><th>3<br>四</th></tr></thead>
+        <tbody>
+          <tr><th class="sl-grid-rowhead">林佳蓉</th><td class="sl-grid-cell"><span class="sl-grid-chip">早</span></td><td class="sl-grid-cell is-range is-active"><span class="sl-grid-chip">中</span></td><td class="sl-grid-cell is-off">休</td></tr>
+          <tr><th class="sl-grid-rowhead">王小美</th><td class="sl-grid-cell is-error"><span class="sl-grid-chip">晚</span></td><td class="sl-grid-cell is-error"><span class="sl-grid-chip">早</span></td><td class="sl-grid-cell is-leave">特</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SheetTabs：類 Excel 工作表分頁 -->
+  <section>
+    <h2 class="sl-text-label section-title">SheetTabs</h2>
+    <div class="sl-tabs" role="tablist">
+      <button class="sl-tab" role="tab" aria-selected="true">班表</button>
+      <button class="sl-tab" role="tab" aria-selected="false">檢核規則</button>
+      <button class="sl-tab" role="tab" aria-selected="false">成本試算</button>
+    </div>
+  </section>
+
+  <!-- Field：輸入框、下拉、勾選；錯誤加 aria-invalid -->
+  <section>
+    <h2 class="sl-text-label section-title">Field</h2>
+    <div style="max-width: 360px; display: grid; gap: var(--space-4);">
+      <div class="sl-field">
+        <label class="sl-field-label" for="pvSel">工時制度</label>
+        <select class="sl-select" id="pvSel"><option>4 週變形工時</option><option>一般</option></select>
+        <span class="sl-field-hint">餐飲業適用</span>
+      </div>
+      <div class="sl-field">
+        <label class="sl-field-label" for="pvIn">連續上班天數上限</label>
+        <input class="sl-input" id="pvIn" value="0" aria-invalid="true">
+        <span class="sl-field-error">請輸入 1～12 的整數</span>
+      </div>
+      <label class="sl-check"><input type="checkbox" checked> 檢查每月休假天數</label>
+    </div>
+  </section>
+
+  <!-- Panel：側欄與可點選清單 -->
+  <section>
+    <h2 class="sl-text-label section-title">Panel</h2>
+    <div class="sl-panel" style="max-width: 360px;">
+      <div class="sl-panel-head"><span class="sl-text-title">檢核結果</span><span class="sl-badge sl-badge-danger">違規 2 項</span></div>
+      <ul class="sl-list">
+        <li><button class="sl-list-item"><span><span class="sl-badge sl-badge-danger">違法</span> 王小美 · 12/4–12/5</span><span class="sl-list-meta">班與班間隔 7.5 小時，至少要 11 小時</span></button></li>
+      </ul>
+    </div>
+  </section>
+
   <!-- 字級 -->
   <section>
     <h2 class="sl-text-label section-title">字級</h2>
@@ -92,7 +258,27 @@
   </section>
 
 </main>
+<script src="components.js"></script>
 <script>
+  // 以下是示範用的行為，寫產品時換成自己的
+  const toast = document.getElementById('demoToast')
+  let toastTimer
+  document.querySelectorAll('[data-demo-delete]').forEach(btn => btn.addEventListener('click', () => {
+    const row = btn.closest('li')
+    row.hidden = true
+    toast.innerHTML = '<span></span><button type="button" class="sl-btn">復原</button>'
+    toast.firstChild.textContent = `已刪除${btn.dataset.demoDelete}`
+    const undo = toast.lastChild
+    undo.addEventListener('click', () => { row.hidden = false; toast.replaceChildren(); btn.focus() })
+    undo.focus()
+    clearTimeout(toastTimer)
+    // 焦點或滑鼠還在提示上時不收起
+    const close = () => { if (toast.matches(':hover, :focus-within')) toastTimer = setTimeout(close, 2000); else toast.replaceChildren() }
+    toastTimer = setTimeout(close, 8000)
+  }))
+  const bookmark = document.getElementById('demoBookmark')
+  bookmark.addEventListener('click', () => bookmark.setAttribute('aria-pressed', bookmark.getAttribute('aria-pressed') !== 'true'))
+  document.getElementById('demoOpenDialog').addEventListener('click', () => document.getElementById('demoDialog').showModal())
   // 主題切換：在淺色與深色之間切換 data-theme
   const themeBtn = document.getElementById('themeBtn')
   const toggleTheme = () => {

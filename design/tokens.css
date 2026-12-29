@@ -15,10 +15,14 @@
   --progress-fill: #B07014;
   --progress-track: #ECE7DE;
   --line: #E2DCD1;
+  --line-strong: #8A8375;
+  --scrim: #1E222980;
   --success: #2A7050;
   --success-soft: #DCEFE4;
   --danger: #B23B2E;
   --danger-soft: #F8DEDA;
+  --info: #1F5FAD;
+  --info-soft: #E8F0FB;
   --focus: #B07014;
 }
 
@@ -37,10 +41,14 @@
   --progress-fill: #F2B544;
   --progress-track: #343A45;
   --line: #3A404B;
+  --line-strong: #7A8494;
+  --scrim: #0B0D1099;
   --success: #6CC59A;
   --success-soft: #1F3A2D;
   --danger: #F08A7E;
   --danger-soft: #45231F;
+  --info: #7FB2F0;
+  --info-soft: #1F3047;
   --focus: #F2B544;
 }
 
@@ -60,10 +68,14 @@
     --progress-fill: #F2B544;
     --progress-track: #343A45;
     --line: #3A404B;
+    --line-strong: #7A8494;
+    --scrim: #0B0D1099;
     --success: #6CC59A;
     --success-soft: #1F3A2D;
     --danger: #F08A7E;
     --danger-soft: #45231F;
+    --info: #7FB2F0;
+    --info-soft: #1F3047;
     --focus: #F2B544;
   }
 }
@@ -75,6 +87,9 @@
   --space-4: 16px;
   --space-6: 24px;
   --space-8: 32px;
+  --icon-md: 20px;
+  --icon-sm: 16px;
+  --target: 36px;
   --radius-bar: 2px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -93,3 +108,8 @@
 .sl-text-label { font-family: var(--font-sans); font-size: 13px; line-height: 20px; font-weight: 500; }
 
 .sl-text-caption { font-family: var(--font-sans); font-size: 12px; line-height: 18px; font-weight: 400; }
+
+/* 觸控裝置：可以點的範圍放大到 44px */
+@media (any-pointer: coarse) {
+  :root { --target: 44px; }
+}

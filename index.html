@@ -42,9 +42,9 @@
   const S = Site.prefs()
 
   const modeBtns = () => Object.entries(Site.MODES).map(([k, v]) =>
-    `<button class="sl-btn${S.mode === k ? ' sl-btn-slate' : ''}" type="button" data-act="mode" data-v="${k}" aria-pressed="${S.mode === k}">${v}</button>`).join('')
+    `<button class="sl-btn" type="button" data-act="mode" data-v="${k}" aria-pressed="${S.mode === k}">${v}</button>`).join('')
   const classBtns = () => Site.CLASSES.map((c) =>
-    `<button class="sl-btn${S.cls === c.code ? ' sl-btn-slate' : ''}" type="button" data-act="cls" data-v="${c.code}" aria-pressed="${S.cls === c.code}">${Site.classLabel(c.code)}</button>`).join('')
+    `<button class="sl-btn" type="button" data-act="cls" data-v="${c.code}" aria-pressed="${S.cls === c.code}">${Site.classLabel(c.code)}</button>`).join('')
 
   const unitCard = (u) => {
     // 沒有三種模式的單元（例如英語演示用的學習單）在清單裡寫 badge，卡片照實標示
@@ -89,7 +89,7 @@
       <header class="spread">
         <h1 class="sl-text-title">口袋裡的物理實驗室</h1>
         <div class="sl-row" role="group" aria-label="頁面">
-          <button class="sl-btn sl-btn-slate" type="button" aria-pressed="true">單元</button>
+          <button class="sl-btn" type="button" aria-pressed="true">單元</button>
           <button class="sl-btn" type="button" data-act="go" data-v="curriculum.html" aria-pressed="false">課綱：理化、物理</button>
           <button class="sl-btn" type="button" data-act="go" data-v="EarthScience/index.html" aria-pressed="false">課綱：地科</button>
         </div>

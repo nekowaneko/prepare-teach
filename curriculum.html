@@ -1,122 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>線上模擬與課綱對照</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&display=swap">
+<link rel="stylesheet" href="design/tokens.css">
+<link rel="stylesheet" href="design/components.css">
 <style>
-/* 暖石板琥珀 — 設計 token，請勿手動修改 */
-
-:root, [data-theme="light"] {
-  --surface-page: #F4F1EC;
-  --surface-card: #FFFFFF;
-  --surface-slate: #3A4250;
-  --ink: #2B313C;
-  --ink-muted: #636B78;
-  --on-slate: #E8E2D6;
-  --amber: #E9A23B;
-  --on-amber: #3A2A0C;
-  --amber-text: #8A5A12;
-  --amber-soft: #F7E6C4;
-  --amber-on-slate: #F2B544;
-  --progress-fill: #B07014;
-  --progress-track: #ECE7DE;
-  --line: #E2DCD1;
-  --success: #2A7050;
-  --success-soft: #DCEFE4;
-  --danger: #B23B2E;
-  --danger-soft: #F8DEDA;
-  --focus: #B07014;
-}
-
-[data-theme="dark"] {
-  --surface-page: #1E2229;
-  --surface-card: #272C35;
-  --surface-slate: #4A5363;
-  --ink: #EEEAE3;
-  --ink-muted: #A3ABB8;
-  --on-slate: #E8E2D6;
-  --amber: #F2B544;
-  --on-amber: #3A2A0C;
-  --amber-text: #F2B544;
-  --amber-soft: #4A3A1E;
-  --amber-on-slate: #F2B544;
-  --progress-fill: #F2B544;
-  --progress-track: #343A45;
-  --line: #3A404B;
-  --success: #6CC59A;
-  --success-soft: #1F3A2D;
-  --danger: #F08A7E;
-  --danger-soft: #45231F;
-  --focus: #F2B544;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --surface-page: #1E2229;
-    --surface-card: #272C35;
-    --surface-slate: #4A5363;
-    --ink: #EEEAE3;
-    --ink-muted: #A3ABB8;
-    --on-slate: #E8E2D6;
-    --amber: #F2B544;
-    --on-amber: #3A2A0C;
-    --amber-text: #F2B544;
-    --amber-soft: #4A3A1E;
-    --amber-on-slate: #F2B544;
-    --progress-fill: #F2B544;
-    --progress-track: #343A45;
-    --line: #3A404B;
-    --success: #6CC59A;
-    --success-soft: #1F3A2D;
-    --danger: #F08A7E;
-    --danger-soft: #45231F;
-    --focus: #F2B544;
-  }
-}
-
-:root {
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --radius-bar: 2px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-pill: 999px;
-  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-}
-
-.sl-text-display { font-family: var(--font-sans); font-size: 28px; line-height: 36px; font-weight: 500; }
-.sl-text-title { font-family: var(--font-sans); font-size: 20px; line-height: 28px; font-weight: 500; }
-.sl-text-stat { font-family: var(--font-sans); font-size: 24px; line-height: 30px; font-weight: 500; }
-.sl-text-body { font-family: var(--font-sans); font-size: 15px; line-height: 24px; font-weight: 400; }
-.sl-text-label { font-family: var(--font-sans); font-size: 13px; line-height: 20px; font-weight: 500; }
-.sl-text-caption { font-family: var(--font-sans); font-size: 12px; line-height: 18px; font-weight: 400; }
-
-body { margin: 0; font-family: var(--font-sans); background: var(--surface-page); color: var(--ink); font-size: 15px; line-height: 24px; }
-.sl-row { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; padding: var(--space-4); }
-.sl-btn { font: inherit; font-size: 13px; font-weight: 500; height: 36px; padding: 0 var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface-card); color: var(--ink); cursor: pointer; }
-.sl-btn:hover { border-color: var(--ink-muted); }
-.sl-btn-primary { background: var(--amber); border-color: var(--amber); color: var(--on-amber); }
-.sl-btn-primary:hover { border-color: var(--on-amber); }
-.sl-btn-slate { background: var(--surface-slate); border-color: var(--surface-slate); color: var(--on-slate); }
-.sl-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.sl-badge { display: inline-block; font-size: 12px; line-height: 20px; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--line); color: var(--ink); }
-.sl-badge-amber { background: var(--amber-soft); color: var(--amber-text); }
-.sl-badge-success { background: var(--success-soft); color: var(--success); }
-.sl-badge-danger { background: var(--danger-soft); color: var(--danger); }
-.sl-bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
-.sl-card { background: var(--surface-card); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); }
-.sl-card-label { font-size: 12px; line-height: 18px; color: var(--ink-muted); }
-.sl-card-value { font-size: 24px; line-height: 30px; font-weight: 500; color: var(--ink); }
-.sl-card-slate { background: var(--surface-slate); }
-.sl-card-slate .sl-card-label { color: var(--on-slate); }
-.sl-card-slate .sl-card-value { color: var(--amber-on-slate); }
-.sl-progress-head { display: flex; justify-content: space-between; font-size: 12px; line-height: 18px; color: var(--ink-muted); margin-bottom: 6px; }
-.sl-progress-num { color: var(--ink); font-weight: 500; }
-.sl-progress-track { height: 4px; border-radius: var(--radius-bar); background: var(--progress-track); overflow: hidden; }
-.sl-progress-fill { height: 100%; border-radius: var(--radius-bar); background: var(--progress-fill); }
 .pr { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
 .pr-score { font-size: 26px; font-weight: 700; line-height: 1; white-space: nowrap; }
 .pr-score small { font-size: 13px; font-weight: 500; color: var(--ink-muted); }
@@ -124,11 +12,49 @@ body { margin: 0; font-family: var(--font-sans); background: var(--surface-page)
 .pr-chip { font: inherit; font-size: 12px; line-height: 18px; padding: 3px 9px; border-radius: var(--radius-pill); border: 1px dashed var(--line); background: transparent; color: var(--ink-muted); }
 .pr-chip.on { border: 1px solid var(--amber); background: var(--amber-soft); color: var(--amber-text); font-weight: 600; }
 button.pr-chip { cursor: pointer; }
+.pr-chip { display: inline-flex; gap: var(--space-1); align-items: center; }
+@media (any-pointer: coarse) { button.pr-chip { min-height: var(--target); } }
+.sl-btn[aria-expanded="true"] > .sl-icon { transform: rotate(180deg); }
 button.pr-chip:hover { border-color: var(--amber); }
 .pr-top { border: 1px solid var(--amber); box-shadow: inset 4px 0 0 var(--amber); }
 .pr-why { font-size: 12px; color: var(--ink-muted); }
 .pr-why.edited::after { content: '（已改過）'; color: var(--amber-text); }
 </style>
+<!-- 圖示集：design/icons.svg 的內容，請勿手動修改 -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <!-- Tabler Icons 3.64.0，MIT License，Copyright (c) 2020-2026 Paweł Kuna，https://github.com/tabler/tabler-icons -->
+  <!-- data-action：允許的動作名稱；data-mode：icon 可只用圖示、text 一定附文字、mark 狀態或說明用，不當按鈕 -->
+  <symbol id="sl-i-pencil" viewBox="0 0 24 24" data-action="編輯" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M13.5 6.5l4 4" /></symbol>
+  <symbol id="sl-i-copy" viewBox="0 0 24 24" data-action="複製" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666" /><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></symbol>
+  <symbol id="sl-i-trash" viewBox="0 0 24 24" data-action="刪除" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></symbol>
+  <symbol id="sl-i-x" viewBox="0 0 24 24" data-action="關閉" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></symbol>
+  <symbol id="sl-i-search" viewBox="0 0 24 24" data-action="搜尋" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></symbol>
+  <symbol id="sl-i-dots" viewBox="0 0 24 24" data-action="更多動作" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+  <symbol id="sl-i-refresh" viewBox="0 0 24 24" data-action="重新整理" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></symbol>
+  <symbol id="sl-i-arrow-back-up" viewBox="0 0 24 24" data-action="復原" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4 -4l4 -4" /><path d="M5 10h11a4 4 0 1 1 0 8h-1" /></symbol>
+  <symbol id="sl-i-chevron-left" viewBox="0 0 24 24" data-action="上一頁、上一筆、上一週、上個月" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6l6 6" /></symbol>
+  <symbol id="sl-i-chevron-right" viewBox="0 0 24 24" data-action="下一頁、下一筆、下一週、下個月" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6l-6 6" /></symbol>
+  <symbol id="sl-i-chevron-down" viewBox="0 0 24 24" data-action="展開" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6l6 -6" /></symbol>
+  <symbol id="sl-i-bookmark" viewBox="0 0 24 24" data-action="收藏" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4" /></symbol>
+  <symbol id="sl-i-bookmark-filled" viewBox="0 0 24 24" data-action="收藏" data-mode="icon" fill="currentColor"><path d="M14 2a5 5 0 0 1 5 5v14a1 1 0 0 1 -1.555 .832l-5.445 -3.63l-5.444 3.63a1 1 0 0 1 -1.55 -.72l-.006 -.112v-14a5 5 0 0 1 5 -5h4z" /></symbol>
+  <symbol id="sl-i-menu-2" viewBox="0 0 24 24" data-action="主選單" data-mode="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l16 0" /><path d="M4 12l16 0" /><path d="M4 18l16 0" /></symbol>
+  <symbol id="sl-i-plus" viewBox="0 0 24 24" data-action="新增" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></symbol>
+  <symbol id="sl-i-download" viewBox="0 0 24 24" data-action="下載" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /><path d="M7 11l5 5l5 -5" /><path d="M12 4l0 12" /></symbol>
+  <symbol id="sl-i-upload" viewBox="0 0 24 24" data-action="上傳" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /><path d="M7 9l5 -5l5 5" /><path d="M12 4l0 12" /></symbol>
+  <symbol id="sl-i-filter" viewBox="0 0 24 24" data-action="篩選" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227" /></symbol>
+  <symbol id="sl-i-settings" viewBox="0 0 24 24" data-action="設定" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></symbol>
+  <symbol id="sl-i-printer" viewBox="0 0 24 24" data-action="列印" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2" /><path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4" /><path d="M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2l0 -4" /></symbol>
+  <symbol id="sl-i-eye" viewBox="0 0 24 24" data-action="預覽" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></symbol>
+  <symbol id="sl-i-external-link" viewBox="0 0 24 24" data-action="另開視窗" data-mode="text" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" /></symbol>
+  <symbol id="sl-i-arrow-up" viewBox="0 0 24 24" data-action="遞增" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14" /><path d="M18 11l-6 -6" /><path d="M6 11l6 -6" /></symbol>
+  <symbol id="sl-i-arrow-down" viewBox="0 0 24 24" data-action="遞減" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14" /><path d="M18 13l-6 6" /><path d="M6 13l6 6" /></symbol>
+  <symbol id="sl-i-arrows-sort" viewBox="0 0 24 24" data-action="可排序" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l4 -4l4 4m-4 -4v14" /><path d="M21 15l-4 4l-4 -4m4 4v-14" /></symbol>
+  <symbol id="sl-i-check" viewBox="0 0 24 24" data-action="完成" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></symbol>
+  <symbol id="sl-i-alert-triangle" viewBox="0 0 24 24" data-action="警告" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></symbol>
+  <symbol id="sl-i-info-circle" viewBox="0 0 24 24" data-action="說明" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></symbol>
+  <symbol id="sl-i-loader-2" viewBox="0 0 24 24" data-action="處理中" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9" /></symbol>
+  <symbol id="sl-i-calendar" viewBox="0 0 24 24" data-action="日期" data-mode="mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></symbol>
+</svg>
 <div id="app" style="max-width: 1120px; margin: 0 auto; padding-inline: var(--space-4); padding-block: var(--space-6) var(--space-8); display: grid; gap: var(--space-4);">
   <header style="display: grid; gap: var(--space-1);">
     <a class="sl-btn" href="index.html" style="justify-self: start; text-decoration: none;">回導覽</a>
@@ -513,6 +439,9 @@ const PR = window.PRIORITY
 const prEdits = (() => { try { return JSON.parse(localStorage.getItem('score.edits')) || {} } catch (e) { return {} } })()
 const saveEdits = () => { try { localStorage.setItem('score.edits', JSON.stringify(prEdits)) } catch (e) { /* 存不了就只在這次有效 */ } }
 const extCovered = (h) => h.codes.filter(c => sims.some(s => !s.mine && s.main.includes(c)))
+// 圖示：標籤裡用 16px
+const ico = (name, small) => `<svg class="sl-icon${small ? ' sl-icon-sm' : ''}" aria-hidden="true"><use href="#sl-i-${name}"/></svg>`
+const mark = (on) => on ? ico('check', true) : '—'
 const prFlag = (h, key) => {
   if (key === 'sim') return extCovered(h).length > 0
   if (key === 'cov') { const n = extCovered(h).length; return n > 0 && n * 2 >= h.codes.length }
@@ -526,10 +455,10 @@ const prHtml = (h) => {
   const s = prScore(h)
   const chips = PR.criteria.map(c => {
     const on = prFlag(h, c.key)
-    const text = `${on ? '✓' : '—'} ${c.label}${on ? ` ＋${c.pts}` : ''}`
+    const text = `${mark(on)} ${c.label}${on ? ` ＋${c.pts}` : ''}`
     return c.auto
       ? `<span class="pr-chip${on ? ' on' : ''}" title="${c.tag}">${text}</span>`
-      : `<button type="button" class="pr-chip${on ? ' on' : ''}" data-pr-ch="${h.id}" data-pr-key="${c.key}" aria-pressed="${on}" title="點一下切換">${text} ✎</button>`
+      : `<button type="button" class="pr-chip${on ? ' on' : ''}" data-pr-ch="${h.id}" data-pr-key="${c.key}" aria-pressed="${on}" title="點一下切換">${text} ${ico('pencil', true)}<span class="sl-sr-only">可切換</span></button>`
   }).join('')
   const why = PR.judge[h.id] ? `<div class="pr-why${prEdited(h) ? ' edited' : ''}">判斷依據：${PR.judge[h.id].why}</div>` : ''
   return `<div class="pr"><span class="pr-score">${s}<small> / ${PR.maxScore}</small></span><span class="pr-chips">${chips}</span></div>${why}`
@@ -552,7 +481,7 @@ const simReadyPass = (s) => {
   const codes = [...s.main, ...s.ext].filter(c => codeText[c])
   return state.ready === 'all' || (state.ready === 'ready' ? codes.some(codeReady) : codes.some(c => !codeReady(c)))
 }
-const readyTag = (key, ok) => `<button type="button" class="pr-chip${ok ? ' on' : ''}" data-rd="${key}" aria-pressed="${ok}" title="點一下切換">${ok ? '✓ 我準備好了' : '— 還沒準備好'} ✎</button>`
+const readyTag = (key, ok) => `<button type="button" class="pr-chip${ok ? ' on' : ''}" data-rd="${key}" aria-pressed="${ok}" title="點一下切換">${mark(ok)} ${ok ? '我準備好了' : '還沒準備好'} ${ico('pencil', true)}<span class="sl-sr-only">可切換</span></button>`
 
 const simLinkAttrs = (s) => s.mine ? `data-unit="${s.mine}"` : 'target="_blank" rel="noopener"'
 
@@ -584,8 +513,8 @@ const renderSummary = () => {
     <p class="sl-text-body" style="margin: var(--space-1) 0 0;">${codes.filter(hasMine).length ? `我的單元涵蓋 ${codes.filter(hasMine).length} 條學習內容` : '這個學習階段還沒有自己的單元'}</p>`
 }
 
-// 篩選列：選取中的按鈕用石板色
-const btn = (label, active, attrs) => `<button class="sl-btn ${active ? 'sl-btn-slate' : ''}" type="button" aria-pressed="${active}" ${attrs}>${label}</button>`
+// 篩選列：選取中的按鈕用 aria-pressed 的琥珀淡底
+const btn = (label, active, attrs) => `<button class="sl-btn" type="button" aria-pressed="${active}" ${attrs}>${label}</button>`
 const row = (label, html) => `<div class="sl-row" style="padding: 0;"><span class="sl-text-label" style="color: var(--ink-muted); min-width: 3em;">${label}</span>${html}</div>`
 
 const renderFilters = () => {
@@ -629,7 +558,7 @@ const codeRow = (code) => {
     ? `<span class="sl-badge sl-badge-success">主要對應 ${r.main.length} 個</span>`
     : r.ext.length ? `<span class="sl-badge sl-badge-amber">僅延伸 ${r.ext.length} 個</span>` : '<span class="sl-badge sl-badge-danger">沒有模擬</span>'
   const action = n
-    ? `<button class="sl-btn" type="button" data-toggle="${code}" aria-expanded="${isOpen}">${isOpen ? '收合模擬' : '查看模擬'}</button>`
+    ? `<button class="sl-btn" type="button" data-toggle="${code}" aria-expanded="${isOpen}">查看模擬${ico('chevron-down')}</button>`
     : `<span class="sl-text-caption" style="color: var(--ink-muted);">${hasMine(code) ? '已有我的單元' : '日後可開發'}</span>`
   const grid = isOpen
     ? `<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-2); margin-top: var(--space-3);">${r.main.map(s => simMini(s, 'main')).join('')}${r.ext.map(s => simMini(s, 'ext')).join('')}</div>`
@@ -709,7 +638,7 @@ const hanlinCard = (h) => {
     ? `<span class="sl-badge sl-badge-success">可用模擬 ${usable.length} 個</span>`
     : '<span class="sl-badge sl-badge-danger">沒有模擬</span>'
   const action = usable.length
-    ? `<button class="sl-btn" type="button" data-toggle="h:${h.id}" aria-expanded="${isOpen}">${isOpen ? '收合模擬' : '查看模擬'}</button>`
+    ? `<button class="sl-btn" type="button" data-toggle="h:${h.id}" aria-expanded="${isOpen}">查看模擬${ico('chevron-down')}</button>`
     : '<span class="sl-text-caption" style="color: var(--ink-muted);">日後可開發</span>'
   const kindOf = (s) => h.codes.some(c => s.main.includes(c)) ? 'main' : 'ext'
   const grid = isOpen
@@ -749,7 +678,7 @@ const unlistedSection = () => {
 const renderByHanlin = () => {
   const chs = textbook.filter(h => readyPass(chapterReady(h)))
   const books = [...new Set(chs.map(h => h.book))]
-  const legend = '<div class="sl-row" style="padding: 0; gap: var(--space-2);"><span class="sl-badge sl-badge-success">有模擬</span><span class="sl-badge sl-badge-danger">沒有模擬</span><span class="sl-text-caption" style="color: var(--ink-muted);">列出理化的物理與化學章節；地科章節與跨科主題未列入</span></div>' + '<div class="sl-row" style="padding: 0; gap: var(--space-2);"><span class="sl-text-caption" style="color: var(--ink-muted);">同一學期內依備課優先分數由高到低排列（滿分 ' + PR.maxScore + '，10 分以上標「優先」；同分照課本順序）。標 ✎ 的三項是判斷，點一下可以改。</span><button class="sl-btn" type="button" data-pr-reset>還原判斷</button></div>'
+  const legend = '<div class="sl-row" style="padding: 0; gap: var(--space-2);"><span class="sl-badge sl-badge-success">有模擬</span><span class="sl-badge sl-badge-danger">沒有模擬</span><span class="sl-text-caption" style="color: var(--ink-muted);">列出理化的物理與化學章節；地科章節與跨科主題未列入</span></div>' + '<div class="sl-row" style="padding: 0; gap: var(--space-2);"><span class="sl-text-caption" style="color: var(--ink-muted);">同一學期內依備課優先分數由高到低排列（滿分 ' + PR.maxScore + '，10 分以上標「優先」；同分照課本順序）。標 ' + ico('pencil', true) + ' 的三項是判斷，點一下可以改。</span><button class="sl-btn" type="button" data-pr-reset>還原判斷</button></div>'
   return legend + books.map(b => `
     <section style="display: grid; gap: var(--space-3);">
       <div class="sl-text-title">${b}</div>
