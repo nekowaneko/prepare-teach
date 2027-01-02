@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>溫度、溫度計、熱量與比熱（模擬草稿）</title>
+<link rel="stylesheet" href="../../design/tokens.css">
+<link rel="stylesheet" href="../../design/components.css">
+<style>
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  .top { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; padding: var(--space-4) var(--space-4) 0; max-width: 1400px; margin: 0 auto; }
+  .top h1 { margin: 0; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--space-4); padding: var(--space-4); max-width: 1400px; margin: 0 auto; align-items: start; }
+  .stage { display: grid; gap: var(--space-3); min-width: 0; }
+  .canvas-wrap { background: var(--surface-card); border-radius: var(--radius-lg); overflow: hidden; }
+  #cv { display: block; width: 100%; height: clamp(440px, 70vh, 680px); touch-action: pan-y; }
+  .readouts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .readouts .sl-card-value { font-variant-numeric: tabular-nums; }
+  .panel { display: grid; gap: var(--space-3); min-width: 0; }
+  .panel .sl-card { display: grid; gap: var(--space-3); padding: var(--space-4); }
+  .panel h2, .note { margin: 0; }
+  .note { color: var(--ink-muted); }
+  .seg, .actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .ctl { display: grid; gap: var(--space-1); }
+  .ctl-head { display: flex; justify-content: space-between; }
+  input[type="range"] { width: 100%; margin: 0; height: var(--target); accent-color: var(--amber); }
+  .tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+  .tasks li { display: flex; justify-content: space-between; gap: var(--space-2); align-items: flex-start; }
+  .tasks .sl-badge { flex: none; }
+  @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #cv { height: 350px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="sl-text-title">溫度、溫度計、熱量與比熱</h1>
+  <span class="sl-badge sl-badge-amber">模擬草稿</span>
+</header>
+
+<main class="layout">
+  <section class="stage" aria-label="模擬畫面">
+    <div class="canvas-wrap"><canvas id="cv" role="img" aria-label="兩個燒杯靠在一起，各有一支溫度計，熱量從溫度高的一杯傳到溫度低的一杯"></canvas></div>
+    <div class="sl-bento readouts">
+      <div class="sl-card sl-card-slate"><div class="sl-card-label">傳遞的熱量</div><div class="sl-card-value" id="rQ"></div></div>
+      <div class="sl-card"><div class="sl-card-label">A 杯溫度變化</div><div class="sl-card-value" id="rA"></div></div>
+      <div class="sl-card"><div class="sl-card-label">B 杯溫度變化</div><div class="sl-card-value" id="rB"></div></div>
+      <div class="sl-card"><div class="sl-card-label">經過時間</div><div class="sl-card-value" id="rT"></div></div>
+    </div>
+  </section>
+
+  <aside class="panel" aria-label="控制板">
+    <div class="sl-card">
+      <div class="actions">
+        <button class="sl-btn sl-btn-primary" id="btnRun">開始傳熱</button>
+        <button class="sl-btn" id="btnReset">重新開始</button>
+      </div>
+      <h2 class="sl-text-label">播放速度</h2>
+      <div class="seg" role="group" aria-label="播放速度" id="segSpeed">
+        <button class="sl-btn" data-speed="10" aria-pressed="true">10 倍</button>
+        <button class="sl-btn" data-speed="30" aria-pressed="false">30 倍</button>
+        <button class="sl-btn" data-speed="60" aria-pressed="false">60 倍</button>
+      </div>
+      <p class="note sl-text-caption">導熱速率固定為每秒 100 cal。改變任何變因，都會回到還沒傳熱的時候。</p>
+    </div>
+
+    <div class="sl-card" id="cupA"></div>
+    <div class="sl-card" id="cupB"></div>
+
+    <div class="sl-card">
+      <h2 class="sl-text-label">動手任務</h2>
+      <ul class="tasks sl-text-body" id="tasks"></ul>
+      <div class="actions"><button class="sl-btn" id="btnTaskReset">重設任務</button></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s)
+  const cv = $('#cv'), ctx = cv.getContext('2d')
+
+  // ---------- 物理 ----------
+  // c：比熱 cal/(g·°C)；d：密度 g/cm³（只用來畫出正確的體積）
+  const SUB = {
+    water: { name: '水', c: 1, d: 1 },
+    oil: { name: '油', c: 0.47, d: 0.92 },
+    iron: { name: '鐵塊', c: 0.113, d: 7.87 }
+  }
+  const RATE = 100 // 導熱速率 cal/s，定值
+  const START = { A: { sub: 'water', T0: 80, m: 1000 }, B: { sub: 'water', T0: 20, m: 1000 } }
+  const S = { A: { ...START.A }, B: { ...START.B }, Q: 0, t: 0, mode: 'ready', speed: 10 } // mode：ready／run／pause／done
+
+  const cap = (k) => S[k].m * SUB[S[k].sub].c // 升高 1°C 需要的熱量
+  const hot = () => S.A.T0 >= S.B.T0 ? 'A' : 'B'
+  // 兩杯溫度相同時，總共傳遞的熱量（不計散失到空氣中的熱，也不計燒杯吸收的熱）
+  const qEnd = () => Math.abs(S.A.T0 - S.B.T0) * cap('A') * cap('B') / (cap('A') + cap('B'))
+  const dT = (k) => (k === hot() ? -1 : 1) * S.Q / cap(k)
+  const temp = (k) => S[k].T0 + dT(k)
+
+  function advance (sec) { // sec：模擬裡的秒數
+    if (S.mode !== 'run') return
+    const need = (qEnd() - S.Q) / RATE, step = Math.min(sec, need)
+    S.t += step
+    S.Q += RATE * step
+    if (sec >= need) { S.Q = qEnd(); S.mode = 'done'; readouts(); checkTasks() }
+  }
+  function rewind () { S.Q = 0; S.t = 0; S.mode = 'ready'; sync() }
+
+  // ---------- 任務（成功判定） ----------
+  const TASKS = [
+    { id: 'equal', text: '讓溫度不同的兩杯水，最後溫度相同', check: () => S.Q > 0 && S.A.sub === 'water' && S.B.sub === 'water' },
+    { id: 'reverse', text: '讓熱量從 B 杯傳到 A 杯', check: () => S.Q > 0 && hot() === 'B' },
+    { id: 'size', text: '兩杯都裝水，只改 size，讓兩杯的溫度變化不一樣大', check: () => S.Q > 0 && S.A.sub === 'water' && S.B.sub === 'water' && S.A.m !== S.B.m },
+    { id: 'heat', text: 'size 相同、物質不同，讓一杯的溫度變化超過另一杯的 2 倍', check: () => { const a = Math.abs(dT('A')), b = Math.abs(dT('B')); return S.Q > 0 && S.A.m === S.B.m && Math.max(a, b) > 2 * Math.min(a, b) } }
+  ]
+  const done = {}
+  function renderTasks () {
+    $('#tasks').innerHTML = TASKS.map((t) => `<li><span>${t.text}</span><span class="sl-badge ${done[t.id] ? 'sl-badge-success' : ''}">${done[t.id] ? '完成' : '未完成'}</span></li>`).join('')
+  }
+  function checkTasks () {
+    for (const t of TASKS) {
+      if (done[t.id] || !t.check()) continue
+      done[t.id] = true
+      document.dispatchEvent(new CustomEvent('sim:success', { detail: { id: t.id } }))
+    }
+    renderTasks()
+  }
+
+  // ---------- 控制板 ----------
+  for (const k of ['A', 'B']) {
+    $('#cup' + k).innerHTML = `
+      <h2 class="sl-text-label">${k} 杯</h2>
+      <div class="seg" role="group" aria-label="${k} 杯的物質">${Object.entries(SUB).map(([id, s]) => `<button class="sl-btn" data-sub="${id}">${s.name}</button>`).join('')}</div>
+      <div class="ctl sl-text-body"><div class="ctl-head"><label for="temp${k}">開始的溫度</label><output id="tempOut${k}"></output></div>
+        <input type="range" id="temp${k}" min="0" max="100" step="5"></div>
+      <div class="ctl sl-text-body"><div class="ctl-head"><label for="size${k}">燒杯 size</label><output id="sizeOut${k}"></output></div>
+        <input type="range" id="size${k}" min="500" max="2000" step="500"></div>`
+    $('#cup' + k).addEventListener('click', (e) => { const b = e.target.closest('[data-sub]'); if (b) { S[k].sub = b.dataset.sub; rewind() } })
+    $('#temp' + k).addEventListener('input', (e) => { S[k].T0 = +e.target.value; rewind() })
+    $('#size' + k).addEventListener('input', (e) => { S[k].m = +e.target.value; rewind() })
+  }
+  $('#btnRun').addEventListener('click', () => {
+    if (S.mode === 'done') { S.Q = 0; S.t = 0 }
+    S.mode = S.mode === 'run' ? 'pause' : 'run'
+    sync()
+  })
+  $('#btnReset').addEventListener('click', rewind)
+  $('#btnTaskReset').addEventListener('click', () => { for (const k in done) delete done[k]; renderTasks() })
+  $('#segSpeed').addEventListener('click', (e) => { const b = e.target.closest('[data-speed]'); if (b) { S.speed = +b.dataset.speed; sync() } })
+
+  const signed = (v) => Math.abs(v) < 0.05 ? '0.0 °C' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} °C`
+  const qText = () => `${(S.mode === 'run' ? Math.round(S.Q / 10) * 10 : Math.round(S.Q)).toLocaleString('en-US')} cal`
+  function sync () {
+    for (const k of ['A', 'B']) {
+      $('#temp' + k).value = S[k].T0; $('#tempOut' + k).textContent = `${S[k].T0} °C`
+      $('#size' + k).value = S[k].m; $('#sizeOut' + k).textContent = `${S[k].m} g`
+      document.querySelectorAll(`#cup${k} [data-sub]`).forEach((b) => b.setAttribute('aria-pressed', b.dataset.sub === S[k].sub))
+    }
+    document.querySelectorAll('[data-speed]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.speed === S.speed))
+    readouts()
+  }
+  function readouts () {
+    $('#btnRun').textContent = { ready: '開始傳熱', run: '暫停', pause: '繼續', done: '再看一次' }[S.mode]
+    $('#rQ').textContent = qText()
+    $('#rA').textContent = signed(dT('A'))
+    $('#rB').textContent = signed(dT('B'))
+    $('#rT').textContent = `${Math.round(S.t)} 秒`
+  }
+
+  // ---------- 繪圖 ----------
+  let C = {}, W = 0, H = 0, family = ''
+  function readColors () {
+    const cs = getComputedStyle(document.documentElement), g = (k) => cs.getPropertyValue(k).trim()
+    C = { ink: g('--ink'), muted: g('--ink-muted'), amber: g('--amber'), onAmber: g('--on-amber'), line: g('--line'), card: g('--surface-card'), glass: g('--line-strong'), success: g('--success'),
+      merc: '#d1402f', water: 'rgba(70, 150, 225, 0.32)', oil: 'rgba(226, 178, 40, 0.45)', iron: '#8b929c' }
+    family = getComputedStyle(document.body).fontFamily
+  }
+  function layout () {
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    W = r.width; H = r.height
+  }
+  function text (s, x, y, size, color, align = 'center', weight = 500) {
+    ctx.font = `${weight} ${size}px ${family}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle'
+    ctx.fillText(s, x, y)
+  }
+  // 1000 g 的燒杯寬 u；裝 1000 g 水時水深也是 u。size 改變時長、寬一起按立方根放大
+  const geom = () => {
+    const fs = W < 560 ? 15 : 20
+    const yb = H - fs * 2.6, top = fs * 4
+    const u = Math.min((W - 32) / 2.6, (yb - top) / 1.95)
+    const cup = (k) => { const s = Math.cbrt(S[k].m / 1000); return { w: s * u, h: 1.25 * s * u, level: s * u / SUB[S[k].sub].d } }
+    const A = cup('A'), B = cup('B'), xc = W / 2 + (A.w - B.w) / 2
+    return { fs, yb, u, xc, A: { ...A, x: xc - A.w }, B: { ...B, x: xc } }
+  }
+  function drawCup (k, g) {
+    const c = g[k], sub = S[k].sub
+    ctx.fillStyle = C[sub]
+    ctx.fillRect(c.x + 2, g.yb - c.level, c.w - 4, c.level)
+    ctx.strokeStyle = C.glass; ctx.lineWidth = Math.max(3, g.u * 0.018); ctx.lineJoin = 'round'
+    ctx.beginPath(); ctx.moveTo(c.x + 1, g.yb - c.h); ctx.lineTo(c.x + 1, g.yb); ctx.lineTo(c.x + c.w - 1, g.yb); ctx.lineTo(c.x + c.w - 1, g.yb - c.h); ctx.stroke()
+    text(`${k} 杯：${SUB[sub].name} ${S[k].m} g`, k === 'A' ? Math.min(c.x + c.w / 2, g.xc - g.fs * 4.6) : Math.max(c.x + c.w / 2, g.xc + g.fs * 4.6), g.yb + g.fs * 1.4, g.fs * (W < 560 ? 0.9 : 1), C.ink)
+  }
+  function drawThermo (k, g) {
+    const { u, yb, fs } = g, c = g[k], x = c.x + c.w / 2, tube = u * 0.028, bulb = u * 0.042
+    const yBulb = yb - u * 0.052, y0 = yb - u * 0.22, y100 = yb - u * 1.8
+    const yT = (t) => y0 + (y100 - y0) * t / 100
+    const out = k === 'A' ? -1 : 1
+    ctx.beginPath(); ctx.roundRect(x - tube, y100 - u * 0.06, 2 * tube, yBulb - y100 + u * 0.06, tube)
+    ctx.fillStyle = C.card; ctx.fill(); ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5; ctx.stroke()
+    ctx.fillStyle = C.merc
+    ctx.fillRect(x - tube * 0.5, yT(temp(k)), tube, yBulb - yT(temp(k)))
+    ctx.beginPath(); ctx.arc(x, yBulb, bulb, 0, 2 * Math.PI); ctx.fill(); ctx.strokeStyle = C.card; ctx.stroke()
+    ctx.strokeStyle = C.ink
+    for (let t = 0; t <= 100; t += 10) {
+      const big = t % 50 === 0
+      ctx.lineWidth = big ? 2 : 1
+      ctx.beginPath(); ctx.moveTo(x - out * tube, yT(t)); ctx.lineTo(x - out * (tube + u * (big ? 0.06 : 0.035)), yT(t)); ctx.stroke()
+      if (big) text(t, x - out * (tube + u * 0.08), yT(t), fs * 0.75, C.ink, out < 0 ? 'left' : 'right')
+    }
+    // 開始的溫度：傳熱後在管子旁留下三角形，看得出升降多少
+    if (S.Q > 0) {
+      const y = yT(S[k].T0), x1 = x + out * (tube + 2), d = u * 0.05
+      ctx.fillStyle = C.muted; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x1 + out * d, y - d * 0.6); ctx.lineTo(x1 + out * d, y + d * 0.6); ctx.fill()
+    }
+    const label = `${temp(k).toFixed(1)} °C`, size = fs * (W < 560 ? 0.95 : 1.3), pad = size * 0.35
+    ctx.font = `700 ${size}px ${family}`
+    const w = ctx.measureText(label).width + 2 * pad, x0 = x + out * (tube + u * 0.05 + 5), y = yT(temp(k))
+    ctx.beginPath(); ctx.roundRect(out < 0 ? x0 - w : x0, y - size * 0.75, w, size * 1.5, size * 0.35)
+    ctx.fillStyle = C.card; ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke()
+    text(label, x0 + out * w / 2, y, size, C.ink, 'center', 700)
+  }
+  function drawFlow (g) {
+    const { u, fs } = g, h = hot(), dir = h === 'A' ? 1 : -1, diff = S.A.T0 !== S.B.T0
+    const level = Math.min(g.A.level, g.B.level), y = g.yb - level / 2
+    if (S.mode === 'run' || S.mode === 'pause') {
+      const half = u * 0.3, th = Math.min(u * 0.11, level * 0.45), head = th * 1.6
+      ctx.save(); ctx.translate(g.xc, y); ctx.scale(dir, 1)
+      ctx.beginPath()
+      ctx.moveTo(-half, -th * 0.55); ctx.lineTo(half - head, -th * 0.55); ctx.lineTo(half - head, -th); ctx.lineTo(half, 0)
+      ctx.lineTo(half - head, th); ctx.lineTo(half - head, th * 0.55); ctx.lineTo(-half, th * 0.55); ctx.closePath()
+      ctx.fillStyle = C.amber; ctx.fill(); ctx.clip()
+      // 往低溫端移動的斜紋；移動快慢固定，因為導熱速率是定值
+      ctx.strokeStyle = C.onAmber; ctx.globalAlpha = 0.45; ctx.lineWidth = Math.max(2, th * 0.16)
+      const gap = u * 0.12, off = (S.t / S.speed * u * 0.3) % gap
+      for (let x = -half - gap + off; x < half; x += gap) { ctx.beginPath(); ctx.moveTo(x, -th * 0.5); ctx.lineTo(x + th * 0.5, 0); ctx.lineTo(x, th * 0.5); ctx.stroke() }
+      ctx.restore()
+    }
+    const big = fs * 1.5
+    if (S.mode === 'ready') text(diff ? '兩杯靠在一起，還沒開始傳熱' : '兩杯的溫度相同', W / 2, fs * 1.5, fs, C.muted)
+    else if (S.mode === 'done') {
+      if (S.Q > 0) text(`${h} 杯傳給 ${h === 'A' ? 'B' : 'A'} 杯 ${qText()}`, W / 2, fs * 1.4, big, C.ink, 'center', 700)
+      text('兩杯溫度相同，熱量停止傳遞', W / 2, fs * (S.Q > 0 ? 3 : 1.5), fs, C.success)
+    } else {
+      text(`熱量 ${qText()}`, W / 2, fs * 1.4, big, C.ink, 'center', 700)
+      text(dir > 0 ? 'A 杯 → B 杯' : 'A 杯 ← B 杯', W / 2, fs * 3, fs, C.ink)
+    }
+  }
+  function draw () {
+    ctx.clearRect(0, 0, W, H)
+    const g = geom()
+    ctx.fillStyle = C.line; ctx.fillRect(0, g.yb + 2, W, 5)
+    for (const k of ['A', 'B']) { drawCup(k, g); drawThermo(k, g) }
+    drawFlow(g)
+  }
+
+  let last = 0
+  function frame (now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now
+    if (S.mode === 'run') { advance(dt * S.speed); readouts() }
+    draw()
+    requestAnimationFrame(frame)
+  }
+  new ResizeObserver(layout).observe(cv)
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors)
+  window.heatSim = { S, SUB, RATE, advance, temp, dT, qEnd, done, sync } // 檢查腳本用
+  readColors(); layout(); sync(); renderTasks()
+  requestAnimationFrame(frame)
+})()
+</script>
+</body>
+</html>
