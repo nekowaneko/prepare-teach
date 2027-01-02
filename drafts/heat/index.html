@@ -72,7 +72,7 @@
         <button class="sl-btn" data-speed="30" aria-pressed="false">30 倍</button>
         <button class="sl-btn" data-speed="60" aria-pressed="false">60 倍</button>
       </div>
-      <p class="note sl-text-caption">兩杯溫度每差 1 °C，每秒傳 10 cal，所以溫差越小傳得越慢。改變溫度、size 或物質，會回到還沒傳熱的時候，傳熱時間不變。</p>
+      <p class="note sl-text-caption">兩杯溫度每差 1 °C，每秒傳 10 cal，所以溫差越小傳得越慢。改變物質、溫度或質量，會回到還沒傳熱的時候，傳熱時間不變。</p>
     </div>
 
     <div class="sl-card" id="cupA"></div>
@@ -132,8 +132,8 @@
   const TASKS = [
     { id: 'equal', text: '讓溫度不同的兩杯水，最後溫度相同', check: () => S.mode === 'done' && S.Q > 0 && S.A.sub === 'water' && S.B.sub === 'water' },
     { id: 'reverse', text: '讓熱量從 B 杯傳到 A 杯', check: () => S.Q > 0 && hot() === 'B' },
-    { id: 'size', text: '兩杯都裝水，只改 size，讓兩杯的溫度變化不一樣大', check: () => S.Q > 0 && S.A.sub === 'water' && S.B.sub === 'water' && S.A.m !== S.B.m },
-    { id: 'heat', text: 'size 相同、物質不同，讓一杯的溫度變化超過另一杯的 2 倍', check: () => { const a = Math.abs(dT('A')), b = Math.abs(dT('B')); return S.Q > 0 && S.A.m === S.B.m && Math.max(a, b) > 2 * Math.min(a, b) } },
+    { id: 'size', text: '兩杯都裝水，只改變水的質量，讓兩杯的溫度變化不一樣大', check: () => S.Q > 0 && S.A.sub === 'water' && S.B.sub === 'water' && S.A.m !== S.B.m },
+    { id: 'heat', text: '質量相同、物質不同，讓一杯的溫度變化超過另一杯的 2 倍', check: () => { const a = Math.abs(dT('A')), b = Math.abs(dT('B')); return S.Q > 0 && S.A.m === S.B.m && Math.max(a, b) > 2 * Math.min(a, b) } },
     { id: 'small', text: '讓熱量從比熱小的物質，傳到比熱大的物質', check: () => { const h = hot(), c = h === 'A' ? 'B' : 'A'; return S.Q > 0 && SUB[S[h].sub].c < SUB[S[c].sub].c } },
     { id: 'time', text: '傳熱時間固定在 60 秒，讓傳遞的熱量超過 30,000 cal', check: () => S.T === 60 && S.t === 60 && S.Q > 30000 }
   ]
@@ -157,7 +157,7 @@
       <div class="seg" role="group" aria-label="${k} 杯的物質">${Object.entries(SUB).map(([id, s]) => `<button class="sl-btn" data-sub="${id}">${s.name}</button>`).join('')}</div>
       <div class="ctl sl-text-body"><div class="ctl-head"><label for="temp${k}">開始的溫度</label><output id="tempOut${k}"></output></div>
         <input type="range" id="temp${k}" min="0" max="100" step="5"></div>
-      <div class="ctl sl-text-body"><div class="ctl-head"><label for="size${k}">燒杯 size</label><output id="sizeOut${k}"></output></div>
+      <div class="ctl sl-text-body"><div class="ctl-head"><label for="size${k}">物質的質量</label><output id="sizeOut${k}"></output></div>
         <input type="range" id="size${k}" min="500" max="2000" step="500"></div>`
     $('#cup' + k).addEventListener('click', (e) => { const b = e.target.closest('[data-sub]'); if (b) { S[k].sub = b.dataset.sub; rewind() } })
     $('#temp' + k).addEventListener('input', (e) => { S[k].T0 = +e.target.value; rewind() })
@@ -212,7 +212,7 @@
     ctx.font = `${weight} ${size}px ${family}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle'
     ctx.fillText(s, x, y)
   }
-  // 1000 g 的燒杯寬 u；裝 1000 g 水時水深也是 u。size 改變時長、寬一起按立方根放大
+  // 1000 g 的燒杯寬 u；裝 1000 g 水時水深也是 u。質量改變時燒杯長、寬一起按立方根放大
   const geom = () => {
     const fs = W < 560 ? 15 : 20
     const yb = H - fs * 2.6, top = fs * 4
