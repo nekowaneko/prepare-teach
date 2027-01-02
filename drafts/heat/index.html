@@ -83,6 +83,7 @@
 
   /* 學生作答 */
   .ws-step { border-left: 4px solid var(--amber); border-radius: var(--radius-md); padding: var(--space-3); background: var(--surface-page); display: grid; gap: var(--space-2); line-height: 1.7; }
+  .step-nav { display: flex; justify-content: space-between; gap: var(--space-2); }
   .ws-step select { width: auto; max-width: 100%; }
   .confirm-row { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); }
 
@@ -227,6 +228,8 @@
       </div>
     </div>
     <div class="sl-card" data-sim="heat" hidden>
+      <h2 class="sl-text-label">熱量的單位</h2>
+      <p class="note sl-text-body" id="calNote">1 g 的水升高 1 °C，需要 1 cal 的熱量。</p>
       <h2 class="sl-text-label">實驗提示</h2>
       <p class="note sl-text-caption">先預測結果，再按按鈕準備實驗，最後按上面的「開始傳熱」。</p>
       <ol class="exps sl-text-body" id="exps"></ol>
@@ -865,11 +868,12 @@
         { text: '實驗 2：兩杯吸收和放出的熱量相同，溫度變化比較大的是', options: ['質量小的 A 杯', '質量大的 B 杯', '兩杯一樣大'], answer: '質量小的 A 杯' },
         { text: '實驗 3：A 杯開始都是 80 °C，傳出熱量比較多的是', options: ['水', '鐵塊', '兩者一樣多'], answer: '水' },
         { text: '實驗 4：傳熱時間越長，傳遞的熱量', options: ['越多', '越少', '不變'], answer: '越多' },
-        { text: '實驗 5：兩杯溫度相同時，熱量', options: ['不再傳遞', '從質量大的傳到質量小的'], answer: '不再傳遞' }
+        { text: '實驗 5：兩杯溫度相同時，熱量', options: ['不再傳遞', '從質量大的傳到質量小的'], answer: '不再傳遞' },
+        { text: '1 g 的水升高 1 °C 需要 1 cal，所以 1000 g 的水升高 1 °C 需要', options: ['1 cal', '100 cal', '1000 cal'], answer: '1000 cal' }
       ],
       ask: '和組員討論：傳遞的熱量大小，和哪些因子有關？',
       ref: '和兩杯的溫差、物質的種類、質量，以及傳熱的時間有關。溫度相同時就不再傳遞熱量。',
-      board: '熱量從 {高溫到低溫*|比熱大到比熱小}\n質量越小， 溫度變化 {越大*|越小|不變}\n只改變物質， 傳遞的熱量 {相同|不同*}\n時間越長， 傳遞的熱量 {越多*|越少|不變}\n溫度相同， 熱量 {繼續傳遞|不再傳遞*}' }
+      board: '熱量從 {高溫到低溫*|比熱大到比熱小}\n質量越小， 溫度變化 {越大*|越小|不變}\n只改變物質， 傳遞的熱量 {相同|不同*}\n時間越長， 傳遞的熱量 {越多*|越少|不變}\n溫度相同， 熱量 {繼續傳遞|不再傳遞*}\n1000 g 的水升高 1 °C： {1 cal|1000 cal*}' }
   ]
 
   // 動手任務的判定與進度文字
@@ -916,7 +920,7 @@
         { text: '教師以「投影上課」模式改變水的冷熱，引導學生觀察細管與粗管的液面（學習單 STEP 1）', min: 4, note: '模擬固定在「熱脹冷縮」畫面' },
         { text: '教師引導學生觀察溫度計，比較攝氏與華氏溫標在凝固點、沸點的讀數，以及升高 10 度的差別（學習單 STEP 2）', min: 4, note: '模擬固定在「兩種溫標」畫面' },
         { text: '學生依提示填入數值，推導攝氏與華氏的換算公式（學習單 STEP 3）', min: 5, note: '答對才會出現下一題' },
-        { text: '教師引導學生觀察傳熱模擬，學生先預測再做五個實驗（學習單 STEP 4）', min: 7, note: '模擬固定在「傳熱」畫面' },
+        { text: '教師引導學生觀察傳熱模擬，學生先預測再做五個實驗（學習單 STEP 4）', min: 7, note: '模擬固定在「傳熱」畫面；先說明 1 g 的水升高 1 °C 需要 1 cal' },
         { text: '學生分組討論，歸納影響熱量大小的因子（學習單 STEP 4 討論題）', min: 4, note: '' }
       ] },
       { name: '綜合活動', min: 18, items: [
@@ -1236,10 +1240,14 @@
     ? '<span class="sl-badge sl-badge-success">動手任務完成</span>'
     : `<span class="sl-badge">進行中：${esc(CHECKS[s.check].progress())}</span>`
 
+  // 按鈕在題目下面，換步後回到學習單開頭，才看得到新的題目
+  const stepTop = () => { const el = $('side'); el.scrollTop = 0; const y = el.getBoundingClientRect().top; if (y < 0 || y > innerHeight / 2) el.scrollIntoView({ block: 'start' }) }
+
   const renderStudent = () => {
     if (ui.submitted) return renderSummary()
     const done = ui.steps.filter(isAnswered).length
     const pct = Math.round(done / ui.steps.length * 100)
+    const last = ui.sIndex === ui.steps.length - 1
     // 一次只顯示一步
     const steps = [ui.steps[ui.sIndex]].map((s) => {
       const parts = []
@@ -1270,16 +1278,14 @@
         <div class="sl-progress-head"><span>完成進度</span><span class="sl-progress-num">${done} / ${ui.steps.length}</span></div>
         <div class="sl-progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="完成進度"><div class="sl-progress-fill" style="width: ${pct}%;"></div></div>
       </div>
-      <div class="board-nav">
-        <span class="sl-badge">${ui.sIndex + 1} / ${ui.steps.length}${isAnswered(ui.steps[ui.sIndex]) ? '　已完成' : ''}</span>
-        <div class="row">
-          <button class="sl-btn" type="button" data-act="s-prev" ${ui.sIndex === 0 ? 'disabled' : ''}>${ico('chevron-left')}上一步</button>
-          <button class="sl-btn" type="button" data-act="s-next" ${ui.sIndex === ui.steps.length - 1 ? 'disabled' : ''}>下一步${ico('chevron-right')}</button>
-        </div>
-      </div>
+      <div><span class="sl-badge">${ui.sIndex + 1} / ${ui.steps.length}${isAnswered(ui.steps[ui.sIndex]) ? '　已完成' : ''}</span></div>
       ${steps}
-      ${ui.submitError ? `<div class="msg-error">${esc(ui.submitError)}</div>` : ''}
-      <button class="sl-btn sl-btn-primary" type="button" data-act="submit">交出學習單</button>
+      <div class="step-nav">
+        <button class="sl-btn" type="button" data-act="s-prev" ${ui.sIndex === 0 ? 'disabled' : ''}>${ico('chevron-left')}上一步</button>
+        <button class="sl-btn" type="button" data-act="s-next" ${last ? 'disabled' : ''}>下一步${ico('chevron-right')}</button>
+      </div>
+      ${last && ui.submitError ? `<div class="msg-error">${esc(ui.submitError)}</div>` : ''}
+      ${last ? '<button class="sl-btn sl-btn-primary" type="button" data-act="submit">交出學習單</button>' : ''}
       <p class="note">作答會暫存在這台裝置上，重新整理不會消失。</p>`
   }
 
@@ -1397,8 +1403,8 @@
     if (act === 'reset-steps') { ui.steps = clone(defaultSteps); store.set(K('steps'), ui.steps); ui.saveMsg = '<div class="msg-ok">已還原預設題</div>'; renderSide() }
     if (act === 'q-prev') { goStep('qIndex', ui.qIndex - 1); renderSide() }
     if (act === 'q-next') { goStep('qIndex', ui.qIndex + 1); renderSide() }
-    if (act === 's-prev') { goStep('sIndex', ui.sIndex - 1); renderSide() }
-    if (act === 's-next') { goStep('sIndex', ui.sIndex + 1); renderSide() }
+    if (act === 's-prev') { goStep('sIndex', ui.sIndex - 1); renderSide(); stepTop() }
+    if (act === 's-next') { goStep('sIndex', ui.sIndex + 1); renderSide(); stepTop() }
     if (act === 'q-answer') { ui.showAnswer = !ui.showAnswer; renderSide() }
     if (act === 'submit') {
       if (!ui.student.trim()) { ui.submitError = '請先填寫座號與姓名，再交出學習單。'; renderSide(); $('studentName').focus(); return }
