@@ -41,6 +41,15 @@ window.UNITS = [
     href: 'units/matter.html'
   },
   {
+    id: 'heat',
+    group: '國中理化',
+    title: '溫度、溫度計、熱量與比熱',
+    meta: '國中二年級．Bb-IV-1、Bb-IV-2、Bb-IV-3、Bb-IV-5',
+    codes: ['Bb-IV-1', 'Bb-IV-2', 'Bb-IV-3', 'Bb-IV-5'],
+    status: 'ready',
+    href: 'units/heat.html'
+  },
+  {
     id: 'convection',
     group: '國中理化',
     title: '熱對流（Explain genre 英語演示）',
