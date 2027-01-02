@@ -80,6 +80,7 @@
 
   /* 學生作答 */
   .ws-step { border-left: 4px solid var(--amber); border-radius: var(--radius-md); padding: var(--space-3); background: var(--surface-page); display: grid; gap: var(--space-2); line-height: 1.7; }
+  .step-nav { display: flex; justify-content: space-between; gap: var(--space-2); }
   .ws-step select { width: auto; max-width: 100%; }
   .confirm-row { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); }
 
@@ -1209,10 +1210,14 @@
     if (st && note) note.textContent = confirmNote(st)
   }
 
+  // 按鈕在題目下面，換步後回到學習單開頭，才看得到新的題目
+  const stepTop = () => { const el = $('side'); el.scrollTop = 0; const y = el.getBoundingClientRect().top; if (y < 0 || y > innerHeight / 2) el.scrollIntoView({ block: 'start' }) }
+
   const renderStudent = () => {
     if (ui.submitted) return renderSummary()
     const done = ui.steps.filter(isAnswered).length
     const pct = Math.round(done / ui.steps.length * 100)
+    const last = ui.sIndex === ui.steps.length - 1
     // 一次只顯示一步
     const steps = [ui.steps[ui.sIndex]].map((s) => {
       const parts = []
@@ -1247,17 +1252,15 @@
         <div class="sl-progress-head"><span>完成進度</span><span class="sl-progress-num">${done} / ${ui.steps.length}</span></div>
         <div class="sl-progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="完成進度"><div class="sl-progress-fill" style="width: ${pct}%;"></div></div>
       </div>
-      <div class="board-nav">
-        <span class="sl-badge">${ui.sIndex + 1} / ${ui.steps.length}${isAnswered(ui.steps[ui.sIndex]) ? '　已完成' : ''}</span>
-        <div class="row">
-          <button class="sl-btn" type="button" data-act="s-prev" ${ui.sIndex === 0 ? 'disabled' : ''}>${ico('chevron-left')}上一步</button>
-          <button class="sl-btn" type="button" data-act="s-next" ${ui.sIndex === ui.steps.length - 1 ? 'disabled' : ''}>下一步${ico('chevron-right')}</button>
-        </div>
+      <div><span class="sl-badge">${ui.sIndex + 1} / ${ui.steps.length}${isAnswered(ui.steps[ui.sIndex]) ? '　已完成' : ''}</span></div>
+      ${steps}
+      <div class="step-nav">
+        <button class="sl-btn" type="button" data-act="s-prev" ${ui.sIndex === 0 ? 'disabled' : ''}>${ico('chevron-left')}上一步</button>
+        <button class="sl-btn" type="button" data-act="s-next" ${last ? 'disabled' : ''}>下一步${ico('chevron-right')}</button>
       </div>
       <p class="note">換到另一步時，紀錄表會清空；已完成的動手任務會保留。</p>
-      ${steps}
-      ${ui.submitError ? `<div class="msg-error">${esc(ui.submitError)}</div>` : ''}
-      <button class="sl-btn sl-btn-primary" type="button" data-act="submit">交出學習單</button>
+      ${last && ui.submitError ? `<div class="msg-error">${esc(ui.submitError)}</div>` : ''}
+      ${last ? '<button class="sl-btn sl-btn-primary" type="button" data-act="submit">交出學習單</button>' : ''}
       <p class="note">作答會暫存在這台裝置上，重新整理不會消失。</p>`
   }
 
@@ -1378,8 +1381,8 @@
     if (act === 'reset-steps') { ui.steps = clone(defaultSteps); store.set(K('steps'), ui.steps); ui.saveMsg = '<div class="msg-ok">已還原預設題</div>'; renderSide() }
     if (act === 'q-prev') { goStep('qIndex', ui.qIndex - 1); renderSide() }
     if (act === 'q-next') { goStep('qIndex', ui.qIndex + 1); renderSide() }
-    if (act === 's-prev') { goStep('sIndex', ui.sIndex - 1); renderSide() }
-    if (act === 's-next') { goStep('sIndex', ui.sIndex + 1); renderSide() }
+    if (act === 's-prev') { goStep('sIndex', ui.sIndex - 1); renderSide(); stepTop() }
+    if (act === 's-next') { goStep('sIndex', ui.sIndex + 1); renderSide(); stepTop() }
     if (act === 'q-answer') { ui.showAnswer = !ui.showAnswer; renderSide() }
     if (act === 'log') { recordData(); renderSide() }
     if (act === 'clear-log') { ui.log = []; ui.logMsg = ''; renderSide() }
