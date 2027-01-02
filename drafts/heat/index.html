@@ -212,19 +212,22 @@
     ctx.font = `${weight} ${size}px ${family}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle'
     ctx.fillText(s, x, y)
   }
-  // 1000 g 的燒杯寬 u；裝 1000 g 水時水深也是 u。質量改變時燒杯長、寬一起按立方根放大
+  // 兩個燒杯大小固定，質量只改變裡面物質的多少。1000 g 的水深 0.75u，液面高度照體積畫
+  // 鐵塊畫成靠著相鄰杯壁的方塊，長和深是燒杯內部的 IRON_W 倍，體積照密度算
+  const IRON_W = 0.62
   const geom = () => {
     const fs = W < 560 ? 15 : 20
     const yb = H - fs * 2.6, top = fs * 4
-    const u = Math.min((W - 32) / 2.6, (yb - top) / 1.95)
-    const cup = (k) => { const s = Math.cbrt(S[k].m / 1000); return { w: s * u, h: 1.25 * s * u, level: s * u / SUB[S[k].sub].d } }
-    const A = cup('A'), B = cup('B'), xc = W / 2 + (A.w - B.w) / 2
+    const u = Math.min((W - 32) / 2.5, (yb - top) / 1.95)
+    const cup = (k) => { const iron = S[k].sub === 'iron', v = S[k].m / 1000 / SUB[S[k].sub].d; return { w: 1.2 * u, h: 1.75 * u, level: 0.75 * u * v / (iron ? IRON_W * IRON_W : 1), iron } }
+    const A = cup('A'), B = cup('B'), xc = W / 2
     return { fs, yb, u, xc, A: { ...A, x: xc - A.w }, B: { ...B, x: xc } }
   }
   function drawCup (k, g) {
     const c = g[k], sub = S[k].sub
     ctx.fillStyle = C[sub]
-    ctx.fillRect(c.x + 2, g.yb - c.level, c.w - 4, c.level)
+    const fw = (c.w - 4) * (c.iron ? IRON_W : 1)
+    ctx.fillRect(k === 'A' ? c.x + c.w - 2 - fw : c.x + 2, g.yb - c.level, fw, c.level)
     ctx.strokeStyle = C.glass; ctx.lineWidth = Math.max(3, g.u * 0.018); ctx.lineJoin = 'round'
     ctx.beginPath(); ctx.moveTo(c.x + 1, g.yb - c.h); ctx.lineTo(c.x + 1, g.yb); ctx.lineTo(c.x + c.w - 1, g.yb); ctx.lineTo(c.x + c.w - 1, g.yb - c.h); ctx.stroke()
     text(`${k} 杯：${SUB[sub].name} ${S[k].m} g`, k === 'A' ? Math.min(c.x + c.w / 2, g.xc - g.fs * 4.6) : Math.max(c.x + c.w / 2, g.xc + g.fs * 4.6), g.yb + g.fs * 1.4, g.fs * (W < 560 ? 0.9 : 1), C.ink)
@@ -305,7 +308,7 @@
   }
   new ResizeObserver(layout).observe(cv)
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors)
-  window.heatSim = { S, SUB, K, rate, advance, temp, dT, qEnd, done, sync } // 檢查腳本用
+  window.heatSim = { S, geom, SUB, K, rate, advance, temp, dT, qEnd, done, sync } // 檢查腳本用
   readColors(); layout(); sync(); renderTasks()
   requestAnimationFrame(frame)
 })()
